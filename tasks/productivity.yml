@@ -1,0 +1,37 @@
+---
+- name: Check latest Obsidian release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest
+  register: obsidian_latest
+  check_mode: false
+
+- name: Install Obsidian
+  ansible.builtin.apt:
+    deb: "{{ obsidian_latest.json | community.general.json_query(url_query) | join('') }}"
+  vars:
+    url_query: assets[?contains(name,'amd64.deb')].browser_download_url
+
+- name: Check latest draw.io release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/jgraph/drawio-desktop/releases/latest
+  register: drawio_latest
+  check_mode: false
+
+- name: Install draw.io
+  become: false
+  ansible.builtin.get_url:
+    url: "{{ drawio_latest.json | community.general.json_query(url_query) | map('regex_search', '.*AppImage$') | reject('none') | join('') }}"
+    dest: /home/{{ ansible_user }}/bin/drawio.AppImage
+    mode: "0775"
+  vars:
+    url_query: assets[?contains(name,'x86_64')].browser_download_url
+
+- name: draw.io desktop file
+  become: false
+  ansible.builtin.template:
+    src: desktop.j2
+    dest: /home/{{ ansible_user }}/.local/share/applications/{{ app_name }}.desktop
+    mode: "0600"
+  vars:
+    app_name: drawio
+    no_sandbox: false

@@ -11,13 +11,13 @@
   vars:
     url_query: assets[?contains(name,'amd64.deb')].browser_download_url
 
-- name: Check latest draw.io release
+- name: Check latest Draw.io release
   ansible.builtin.uri:
     url: https://api.github.com/repos/jgraph/drawio-desktop/releases/latest
   register: drawio_latest
   check_mode: false
 
-- name: Install draw.io
+- name: Install Draw.io
   become: false
   ansible.builtin.get_url:
     url: "{{ drawio_latest.json | community.general.json_query(url_query) | map('regex_search', '.*AppImage$') | reject('none') | join('') }}"
@@ -26,7 +26,7 @@
   vars:
     url_query: assets[?contains(name,'x86_64')].browser_download_url
 
-- name: draw.io desktop file
+- name: Draw.io desktop file
   become: false
   ansible.builtin.template:
     src: desktop.j2

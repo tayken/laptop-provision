@@ -30,19 +30,19 @@
 
 - name: Check latest Kontroll release
   ansible.builtin.uri:
-    url: https://api.github.com/repos/zsa/kontroll/releases/167794189
+    url: https://api.github.com/repos/zsa/kontroll/releases/latest
   register: kontroll_latest
   check_mode: false
 
 - name: Install Kontroll
   become: false
   ansible.builtin.unarchive:
-    src: "{{ kontroll_latest.json | community.general.json_query(url_query) | join('') }}"
+    src: "{{ kontroll_latest.json | community.general.json_query(url_query) | map('regex_search', '.*tar.gz$') | reject('none') | join('') }}"
     dest: /home/{{ ansible_user }}/.local/bin
     remote_src: true
     include: kontroll
   vars:
-    url_query: assets[?contains(name,'linux')].browser_download_url
+    url_query: assets[?contains(name,'linux-x86_64')].browser_download_url
 
 - name: Check latest Zapp release
   ansible.builtin.uri:
@@ -53,9 +53,9 @@
 - name: Install Zapp
   become: false
   ansible.builtin.unarchive:
-    src: "{{ zapp_latest.json | community.general.json_query(url_query) | join('') }}"
+    src: "{{ zapp_latest.json | community.general.json_query(url_query) | map('regex_search', '.*tar.gz$') | reject('none') | join('') }}"
     dest: /home/{{ ansible_user }}/.local/bin
     remote_src: true
     include: zapp
   vars:
-    url_query: assets[?contains(name,'linux-x86')].browser_download_url
+    url_query: assets[?contains(name,'linux-x86_64')].browser_download_url

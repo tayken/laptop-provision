@@ -35,4 +35,3 @@
     mode: "0600"
   vars:
     app_name: OpenterfaceQT
-    no_sandbox: false

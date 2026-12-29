@@ -33,6 +33,7 @@
   vars:
     app_name: Logic-2
     no_sandbox: true
+    disable_gpu: true
 
 - name: Copy Saleae Logic udev rules
   ansible.builtin.copy:
@@ -117,7 +118,6 @@
     mode: "0600"
   vars:
     app_name: Packetry
-    no_sandbox: false
 
 - name: Check latest Arduino IDE release
   ansible.builtin.uri:

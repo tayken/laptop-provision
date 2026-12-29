@@ -34,4 +34,3 @@
     mode: "0600"
   vars:
     app_name: drawio
-    no_sandbox: false
